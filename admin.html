@@ -1,0 +1,153 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Admin Panel - Student Event Management</title>
+    <link rel="stylesheet" href="css/style.css">
+</head>
+<body>
+    <nav class="navbar">
+        <div class="container">
+            <h1 class="logo">Event Manager - Admin</h1>
+            <ul class="nav-links">
+                <li><a href="index.html">Home</a></li>
+                <li><a href="admin.html" class="active">Admin Panel</a></li>
+                <li><a href="#" onclick="logout()">Logout</a></li>
+            </ul>
+        </div>
+    </nav>
+
+    <section class="page-header">
+        <div class="container">
+            <h1>Admin Panel</h1>
+            <p>Manage Events and Registrations</p>
+        </div>
+    </section>
+
+    <section class="content">
+        <div class="container">
+            <div class="admin-grid">
+                <!-- Add Event Form -->
+                <div class="admin-section">
+                    <h2>Add New Event</h2>
+                    <form id="addEventForm" onsubmit="return addEvent()">
+                        <div class="form-group">
+                            <label for="title">Event Title</label>
+                            <input type="text" id="title" name="title" required>
+                        </div>
+
+                        <div class="form-group">
+                            <label for="date">Event Date</label>
+                            <input type="date" id="date" name="date" required>
+                        </div>
+
+                        <div class="form-group">
+                            <label for="venue">Venue</label>
+                            <input type="text" id="venue" name="venue" required>
+                        </div>
+
+                        <div class="form-group">
+                            <label for="description">Description</label>
+                            <textarea id="description" name="description" rows="4" required></textarea>
+                        </div>
+
+                        <button type="submit" class="btn btn-primary">Add Event</button>
+                    </form>
+                    <div id="addMessage"></div>
+                </div>
+
+                <!-- Manage Events -->
+                <div class="admin-section">
+                    <h2>Manage Events</h2>
+                    <div id="manageEventsList">
+                        <!-- Events will be loaded here -->
+                    </div>
+                </div>
+            </div>
+        </div>
+    </section>
+
+    <footer>
+        <div class="container">
+            <p>&copy; 2025 Student Event Management System. All rights reserved.</p>
+        </div>
+    </footer>
+
+    <script>
+        window.addEventListener('load', loadManageEvents);
+
+        function addEvent() {
+            const formData = new FormData(document.getElementById('addEventForm'));
+
+            fetch('php/add_event.php', {
+                method: 'POST',
+                body: formData
+            })
+            .then(response => response.json())
+            .then(data => {
+                const messageDiv = document.getElementById('addMessage');
+                if (data.success) {
+                    messageDiv.innerHTML = '<p class="success">Event added successfully!</p>';
+                    document.getElementById('addEventForm').reset();
+                    loadManageEvents();
+                } else {
+                    messageDiv.innerHTML = '<p class="error">' + data.message + '</p>';
+                }
+            })
+            .catch(error => {
+                document.getElementById('addMessage').innerHTML = '<p class="error">Failed to add event.</p>';
+            });
+
+            return false;
+        }
+
+        function loadManageEvents() {
+            fetch('php/get_events.php')
+                .then(response => response.json())
+                .then(events => {
+                    const manageList = document.getElementById('manageEventsList');
+                    
+                    if (events.length === 0) {
+                        manageList.innerHTML = '<p>No events available.</p>';
+                        return;
+                    }
+
+                    manageList.innerHTML = events.map(event => `
+                        <div class="manage-event-card">
+                            <h3>${event.title}</h3>
+                            <p><strong>Date:</strong> ${event.date}</p>
+                            <p><strong>Venue:</strong> ${event.venue}</p>
+                            <button onclick="deleteEvent(${event.event_id})" class="btn btn-danger">Delete</button>
+                        </div>
+                    `).join('');
+                });
+        }
+
+        function deleteEvent(eventId) {
+            if (confirm('Are you sure you want to delete this event?')) {
+                fetch('php/delete_event.php', {
+                    method: 'POST',
+                    headers: {
+                        'Content-Type': 'application/x-www-form-urlencoded',
+                    },
+                    body: 'event_id=' + eventId
+                })
+                .then(response => response.json())
+                .then(data => {
+                    if (data.success) {
+                        alert('Event deleted successfully!');
+                        loadManageEvents();
+                    } else {
+                        alert('Failed to delete event.');
+                    }
+                });
+            }
+        }
+
+        function logout() {
+            window.location.href = 'index.html';
+        }
+    </script>
+</body>
+</html>

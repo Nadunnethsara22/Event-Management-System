@@ -1,0 +1,155 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Register - Student Event Management</title>
+    <link rel="stylesheet" href="css/style.css">
+</head>
+<body>
+    <nav class="navbar">
+        <div class="container">
+            <h1 class="logo">Event Manager</h1>
+            <ul class="nav-links">
+                <li><a href="index.html">Home</a></li>
+                <li><a href="events.html">Events</a></li>
+                <li><a href="register.html" class="active">Register</a></li>
+                <li><a href="login.html">Login</a></li>
+            </ul>
+        </div>
+    </nav>
+
+    <section class="page-header">
+        <div class="container">
+            <h1>Student Registration</h1>
+            <p>Create your account to register for events</p>
+        </div>
+    </section>
+
+    <section class="content">
+        <div class="container">
+            <div class="form-container">
+                <form id="registrationForm" onsubmit="return validateForm()">
+                    <div class="form-group">
+                        <label for="name">Full Name *</label>
+                        <input type="text" id="name" name="name" required>
+                        <span class="error-msg" id="nameError"></span>
+                    </div>
+
+                    <div class="form-group">
+                        <label for="studentId">Student ID *</label>
+                        <input type="text" id="studentId" name="studentId" required>
+                        <span class="error-msg" id="studentIdError"></span>
+                    </div>
+
+                    <div class="form-group">
+                        <label for="email">Email Address *</label>
+                        <input type="email" id="email" name="email" required>
+                        <span class="error-msg" id="emailError"></span>
+                    </div>
+
+                    <div class="form-group">
+                        <label for="contact">Contact Number *</label>
+                        <input type="tel" id="contact" name="contact" required>
+                        <span class="error-msg" id="contactError"></span>
+                    </div>
+
+                    <div class="form-group">
+                        <label for="password">Password *</label>
+                        <input type="password" id="password" name="password" required>
+                        <span class="error-msg" id="passwordError"></span>
+                    </div>
+
+                    <div class="form-group">
+                        <button type="submit" class="btn btn-primary">Register</button>
+                    </div>
+
+                    <p class="form-footer">Already have an account? <a href="login.html">Login here</a></p>
+                </form>
+                <div id="message"></div>
+            </div>
+        </div>
+    </section>
+
+    <footer>
+        <div class="container">
+            <p>&copy; 2025 Student Event Management System. All rights reserved.</p>
+        </div>
+    </footer>
+
+    <script src="js/validation.js"></script>
+    <script>
+        function validateForm() {
+            let isValid = true;
+
+            // Clear previous errors
+            document.querySelectorAll('.error-msg').forEach(el => el.textContent = '');
+
+            // Name validation
+            const name = document.getElementById('name').value.trim();
+            if (name.length < 3) {
+                document.getElementById('nameError').textContent = 'Name must be at least 3 characters';
+                isValid = false;
+            }
+
+            // Student ID validation
+            const studentId = document.getElementById('studentId').value.trim();
+            if (studentId.length < 5) {
+                document.getElementById('studentIdError').textContent = 'Invalid Student ID';
+                isValid = false;
+            }
+
+            // Email validation
+            const email = document.getElementById('email').value.trim();
+            const emailPattern = /^[^\s@]+@[^\s@]+\.[^\s@]+$/;
+            if (!emailPattern.test(email)) {
+                document.getElementById('emailError').textContent = 'Invalid email format';
+                isValid = false;
+            }
+
+            // Contact validation
+            const contact = document.getElementById('contact').value.trim();
+            const phonePattern = /^[0-9]{10}$/;
+            if (!phonePattern.test(contact)) {
+                document.getElementById('contactError').textContent = 'Contact must be 10 digits';
+                isValid = false;
+            }
+
+            // Password validation
+            const password = document.getElementById('password').value;
+            if (password.length < 6) {
+                document.getElementById('passwordError').textContent = 'Password must be at least 6 characters';
+                isValid = false;
+            }
+
+            if (isValid) {
+                submitForm();
+            }
+
+            return false; // Prevent default form submission
+        }
+
+        function submitForm() {
+            const formData = new FormData(document.getElementById('registrationForm'));
+
+            fetch('php/register_user.php', {
+                method: 'POST',
+                body: formData
+            })
+            .then(response => response.json())
+            .then(data => {
+                const messageDiv = document.getElementById('message');
+                if (data.success) {
+                    messageDiv.innerHTML = '<p class="success">Registration successful! <a href="login.html">Login here</a></p>';
+                    document.getElementById('registrationForm').reset();
+                } else {
+                    messageDiv.innerHTML = '<p class="error">' + data.message + '</p>';
+                }
+            })
+            .catch(error => {
+                document.getElementById('message').innerHTML = '<p class="error">Registration failed. Please try again.</p>';
+            });
+        }
+    </script>
+</body>
+</html>
